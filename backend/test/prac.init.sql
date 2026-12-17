@@ -1,6 +1,9 @@
-CREATE USER practicum WITH PASSWORD 'practicum';
-CREATE DATABASE practicum OWNER practicum;
-\c practicum practicum
+\getenv app_user DATABASE_USERNAME
+\getenv app_password DATABASE_PASSWORD
+CREATE ROLE :"app_user" LOGIN PASSWORD :'app_password';
+GRANT USAGE, CREATE ON SCHEMA public TO :"app_user";
+SET ROLE :"app_user";
+
 
 CREATE TABLE films (
     id uuid PRIMARY KEY,

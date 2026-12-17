@@ -1,4 +1,4 @@
-export class TicketDto {
+export interface TicketDto {
   film: string;
   session: string;
   daytime: string;
@@ -7,12 +7,12 @@ export class TicketDto {
   price: number;
 }
 
-export class CreateOrderDto {
+export interface CreateOrderDto {
   email: string;
   phone: string;
   tickets: TicketDto[];
 }
 
-export class OrderedTicketDto extends TicketDto {
+export interface OrderedTicketDto extends TicketDto {
   id: string;
 }
