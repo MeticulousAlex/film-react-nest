@@ -13,12 +13,10 @@ import { PostgresFilmsRepository } from './postgres/postgres.films.repository';
 @Module({})
 export class RepositoryModule {
   static forRoot(): DynamicModule {
-    const drivers = { mongodb, postgres };
-    const driver = drivers[process.env.DATABASE_DRIVER];
-    if (!driver) {
-      throw new Error('DATABASE_DRIVER must be "mongodb" or "postgres"');
-    }
-    return driver;
+    const driver = process.env.DATABASE_DRIVER;
+    if (driver === 'mongodb') return mongodb;
+    if (driver === 'postgres') return postgres;
+    throw new Error('DATABASE_DRIVER must be "mongodb" or "postgres"');
   }
 }
 
@@ -29,7 +27,7 @@ const mongodb: DynamicModule = {
     MongooseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        uri: config.get<string>('DATABASE_URL'),
+        uri: config.getOrThrow<string>('DATABASE_URL'),
       }),
     }),
     MongooseModule.forFeature([{ name: MongoFilm.name, schema: FilmSchema }]),
@@ -44,13 +42,24 @@ const postgres: DynamicModule = {
   imports: [
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        url: config.get<string>('DATABASE_URL'),
-        username: config.get<string>('DATABASE_USERNAME'),
-        password: config.get<string>('DATABASE_PASSWORD'),
-        entities: [Film, Schedule],
-      }),
+      useFactory: (config: ConfigService) => {
+        const url = new URL(config.getOrThrow<string>('DATABASE_URL'));
+        return {
+          type: 'postgres',
+          host: url.hostname,
+          port: Number(url.port || 5432),
+          database: url.pathname.slice(1),
+          username: config.get<string>(
+            'DATABASE_USERNAME',
+            decodeURIComponent(url.username),
+          ),
+          password: config.get<string>(
+            'DATABASE_PASSWORD',
+            decodeURIComponent(url.password),
+          ),
+          entities: [Film, Schedule],
+        };
+      },
     }),
     TypeOrmModule.forFeature([Film, Schedule]),
   ],

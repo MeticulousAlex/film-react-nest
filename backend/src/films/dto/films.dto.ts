@@ -1,4 +1,4 @@
-export class ScheduleDto {
+export interface ScheduleDto {
   id: string;
   daytime: string;
   hall: string;
@@ -8,7 +8,7 @@ export class ScheduleDto {
   taken: string[];
 }
 
-export class FilmDto {
+export interface FilmDto {
   id: string;
   rating: number;
   director: string;
@@ -20,7 +20,7 @@ export class FilmDto {
   cover: string;
 }
 
-export class ListDto<T> {
+export interface ListDto<T> {
   total: number;
   items: T[];
 }
